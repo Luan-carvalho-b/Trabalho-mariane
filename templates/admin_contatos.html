@@ -1,0 +1,210 @@
+{% extends "base.html" %}
+
+{% block title %}Admin - Contatos Recebidos{% endblock %}
+
+{% block extra_css %}
+<style>
+.admin-container {
+    max-width: 1200px;
+    margin: 40px auto;
+    padding: 20px;
+}
+
+.admin-title {
+    text-align: center;
+    color: #333;
+    margin-bottom: 30px;
+    font-size: 2.5rem;
+}
+
+.stats-summary {
+    background: #f8f9fa;
+    padding: 20px;
+    border-radius: 10px;
+    margin-bottom: 30px;
+    text-align: center;
+}
+
+.stats-summary h3 {
+    color: #007bff;
+    margin: 0;
+}
+
+.contacts-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.contacts-table th,
+.contacts-table td {
+    padding: 15px;
+    text-align: left;
+    border-bottom: 1px solid #ddd;
+}
+
+.contacts-table th {
+    background: #007bff;
+    color: white;
+    font-weight: bold;
+}
+
+.contacts-table tr:hover {
+    background: #f5f5f5;
+}
+
+.contacts-table tr:last-child td {
+    border-bottom: none;
+}
+
+.contact-message {
+    max-width: 300px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.contact-message:hover {
+    white-space: normal;
+    cursor: pointer;
+}
+
+.no-contacts {
+    text-align: center;
+    padding: 40px;
+    color: #666;
+    font-size: 1.2rem;
+}
+
+.date-cell {
+    white-space: nowrap;
+    font-size: 0.9rem;
+    color: #666;
+}
+
+.status-new {
+    background: #28a745;
+    color: white;
+    padding: 3px 8px;
+    border-radius: 12px;
+    font-size: 0.8rem;
+}
+
+@media (max-width: 768px) {
+    .admin-container {
+        margin: 20px;
+        padding: 15px;
+    }
+    
+    .contacts-table {
+        font-size: 0.9rem;
+    }
+    
+    .contacts-table th,
+    .contacts-table td {
+        padding: 10px 8px;
+    }
+    
+    .contact-message {
+        max-width: 150px;
+    }
+}
+
+@media (max-width: 480px) {
+    .contacts-table {
+        display: block;
+        overflow-x: auto;
+        white-space: nowrap;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="admin-container">
+    <h1 class="admin-title">📧 Contatos Recebidos</h1>
+    
+    <div class="stats-summary">
+        <h3>Total de contatos: {{ contatos|length }}</h3>
+    </div>
+    
+    {% if contatos %}
+        <div style="overflow-x: auto;">
+            <table class="contacts-table">
+                <thead>
+                    <tr>
+                        <th>Nome</th>
+                        <th>E-mail</th>
+                        <th>Telefone</th>
+                        <th>Assunto</th>
+                        <th>Mensagem</th>
+                        <th>Data</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for contato in contatos %}
+                    <tr>
+                        <td><strong>{{ contato.nome }}</strong></td>
+                        <td>
+                            <a href="mailto:{{ contato.email }}" style="color: #007bff; text-decoration: none;">
+                                {{ contato.email }}
+                            </a>
+                        </td>
+                        <td>
+                            {% if contato.telefone %}
+                                <a href="tel:{{ contato.telefone }}" style="color: #007bff; text-decoration: none;">
+                                    {{ contato.telefone }}
+                                </a>
+                            {% else %}
+                                <span style="color: #999;">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="status-new">{{ contato.assunto }}</span>
+                        </td>
+                        <td>
+                            <div class="contact-message" title="{{ contato.mensagem }}">
+                                {{ contato.mensagem }}
+                            </div>
+                        </td>
+                        <td class="date-cell">
+                            {{ contato.data_criacao.strftime('%d/%m/%Y %H:%M') }}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="no-contacts">
+            <p>📭 Nenhum contato recebido ainda.</p>
+            <p><a href="{{ url_for('contato') }}" style="color: #007bff;">Ir para página de contato</a></p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Auto-refresh page every 30 seconds
+setTimeout(function() {
+    location.reload();
+}, 30000);
+
+// Click to expand message
+document.querySelectorAll('.contact-message').forEach(function(element) {
+    element.addEventListener('click', function() {
+        if (this.style.whiteSpace === 'normal') {
+            this.style.whiteSpace = 'nowrap';
+            this.style.maxWidth = '300px';
+        } else {
+            this.style.whiteSpace = 'normal';
+            this.style.maxWidth = 'none';
+        }
+    });
+});
+</script>
+{% endblock %}
